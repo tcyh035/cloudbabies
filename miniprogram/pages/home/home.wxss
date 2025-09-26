@@ -1,0 +1,77 @@
+.container {
+  padding-bottom: 120rpx;
+}
+
+.header {
+  background: linear-gradient(135deg, #0052d9, #2983f8);
+  color: white;
+  padding: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 0 0 30rpx 30rpx;
+}
+
+.baby-info {
+  display: flex;
+  align-items: center;
+}
+
+.baby-avatar {
+  margin-right: 20rpx;
+}
+
+.baby-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.age {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.feature-grid {
+  margin: 30rpx 0;
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.section {
+  margin: 30rpx 30rpx 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: #0052d9;
+}
+
+.timeline {
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.add-button {
+  position: fixed;
+  right: 40rpx;
+  bottom: 140rpx;
+}

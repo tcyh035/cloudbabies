@@ -1,0 +1,63 @@
+<view class="container">
+  <!-- 标签页 -->
+  <t-tabs value="{{activeTab}}" bind:change="onTabChange" sticky>
+    <t-tab-panel label="全部" value="all" />
+    <t-tab-panel label="喂养" value="feeding" />
+    <t-tab-panel label="尿布" value="diaper" />
+    <t-tab-panel label="睡眠" value="sleep" />
+    <t-tab-panel label="其他" value="other" />
+  </t-tabs>
+
+  <!-- 日期选择器 -->
+  <view class="date-picker">
+    <t-icon name="chevron-left" size="48rpx" bind:tap="onPrevDay" />
+    <view class="date" bind:tap="onSelectDate">{{currentDate}}</view>
+    <t-icon name="chevron-right" size="48rpx" bind:tap="onNextDay" />
+  </view>
+
+  <!-- 今日汇总 -->
+  <view class="summary-card">
+    <view class="card-title">今日汇总</view>
+    <view class="summary-grid">
+      <view class="summary-item">
+        <view class="item-value">{{summary.feeding}}次</view>
+        <view class="item-label">喂养</view>
+      </view>
+      <view class="summary-item">
+        <view class="item-value">{{summary.diaper}}次</view>
+        <view class="item-label">尿布</view>
+      </view>
+      <view class="summary-item">
+        <view class="item-value">{{summary.sleepHours}}小时</view>
+        <view class="item-label">睡眠</view>
+      </view>
+      <view class="summary-item">
+        <view class="item-value">{{summary.other}}次</view>
+        <view class="item-label">其他</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 活动列表 -->
+  <view class="activity-list">
+    <t-empty wx:if="{{activities.length === 0}}" description="暂无记录" />
+    
+    <view wx:for="{{activities}}" wx:key="id" class="activity-item">
+      <view class="activity-time">{{item.time}}</view>
+      <view class="activity-content {{item.type}}">
+        <view class="activity-icon">
+          <t-icon name="{{item.icon}}" size="48rpx" />
+        </view>
+        <view class="activity-details">
+          <view class="activity-title">{{item.title}}</view>
+          <view class="activity-description">{{item.description}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加记录按钮 -->
+  <view class="add-button">
+    <t-fab icon="add" aria-label="添加记录" bind:click="onAddRecord" />
+  </view>
+</view>

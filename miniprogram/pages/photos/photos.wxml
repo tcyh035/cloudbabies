@@ -1,0 +1,62 @@
+<view class="container">
+  <!-- 顶部操作栏 -->
+  <view class="top-bar">
+    <t-search placeholder="搜索照片" shape="round" />
+    <t-icon name="add" size="48rpx" bind:click="onAddPhoto" />
+  </view>
+
+  <!-- 标签页 -->
+  <t-tabs value="{{activeTab}}" bind:change="onTabChange" sticky>
+    <t-tab-panel label="时间轴" value="timeline" />
+    <t-tab-panel label="相册" value="albums" />
+    <t-tab-panel label="活动" value="events" />
+    <t-tab-panel label="家庭共享" value="family" />
+  </t-tabs>
+
+  <!-- 照片内容区 -->
+  <block wx:if="{{activeTab === 'timeline'}}">
+    <view class="photo-section" wx:for="{{photoGroups}}" wx:key="date">
+      <view class="date-header">{{item.date}}</view>
+      <view class="photo-grid">
+        <view class="photo-item" wx:for="{{item.photos}}" wx:for-item="photo" wx:key="id" bind:tap="onPhotoTap" data-id="{{photo.id}}">
+          <image src="{{photo.url}}" mode="aspectFill" />
+          <view class="photo-type-icon" wx:if="{{photo.type === 'video'}}">
+            <t-icon name="video" size="40rpx" color="#fff" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{activeTab === 'albums'}}">
+    <view class="albums-grid">
+      <view class="album-item" wx:for="{{albums}}" wx:key="id" bind:tap="onAlbumTap" data-id="{{item.id}}">
+        <image src="{{item.coverUrl}}" mode="aspectFill" />
+        <view class="album-info">
+          <text class="album-name">{{item.name}}</text>
+          <text class="album-count">{{item.count}}张</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{activeTab === 'events'}}">
+    <view class="events-list">
+      <t-cell-group>
+        <t-cell wx:for="{{events}}" wx:key="id" title="{{item.name}}" description="{{item.date}}" image="{{item.coverUrl}}" hover arrow bind:click="onEventTap" data-id="{{item.id}}" />
+      </t-cell-group>
+    </view>
+  </block>
+
+  <block wx:elif="{{activeTab === 'family'}}">
+    <view class="family-sharing">
+      <t-empty icon="info-circle-filled" description="暂无家庭共享内容" />
+      <t-button theme="primary" size="large" class="share-btn">邀请家人加入</t-button>
+    </view>
+  </block>
+
+  <!-- 添加照片按钮 -->
+  <view class="add-button">
+    <t-fab icon="camera" aria-label="添加照片" bind:click="onAddPhoto" />
+  </view>
+</view>

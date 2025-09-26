@@ -1,0 +1,52 @@
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <t-avatar class="avatar" image="{{userInfo.avatarUrl}}" size="large" />
+      <view class="info">
+        <view class="name">{{userInfo.nickName}}</view>
+        <view class="id">ID: {{userInfo.userId}}</view>
+      </view>
+    </view>
+    <view class="edit-profile" bind:tap="onEditProfile">
+      <t-icon name="edit" size="48rpx" />
+    </view>
+  </view>
+
+  <!-- 宝宝信息卡片 -->
+  <view class="baby-card">
+    <view class="section-title">宝宝信息</view>
+    <view class="baby-list">
+      <view class="baby-item" wx:for="{{babies}}" wx:key="id" bind:tap="onBabyDetail" data-id="{{item.id}}">
+        <t-avatar class="baby-avatar" image="{{item.avatarUrl}}" size="medium" />
+        <view class="baby-info">
+          <view class="baby-name">{{item.name}}</view>
+          <view class="baby-age">{{item.age}}</view>
+        </view>
+        <t-icon name="chevron-right" size="48rpx" />
+      </view>
+      <view class="add-baby" bind:tap="onAddBaby">
+        <t-icon name="add-circle" size="80rpx" />
+        <view class="add-text">添加宝宝</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <t-cell-group title="功能与服务">
+    <t-cell title="家庭共享" left-icon="usergroup" hover arrow url="/pages/profile/family-sharing" />
+    <t-cell title="数据备份" left-icon="cloud-upload" hover arrow url="/pages/profile/data-backup" />
+    <t-cell title="隐私设置" left-icon="lock-on" hover arrow url="/pages/profile/privacy-settings" />
+  </t-cell-group>
+
+  <t-cell-group title="关于我们">
+    <t-cell title="使用帮助" left-icon="help-circle" hover arrow url="/pages/profile/help" />
+    <t-cell title="意见反馈" left-icon="chat" hover arrow url="/pages/profile/feedback" />
+    <t-cell title="关于云上宝宝" left-icon="info-circle" hover arrow url="/pages/profile/about" />
+  </t-cell-group>
+
+  <!-- 退出登录按钮 -->
+  <view class="logout-button">
+    <t-button theme="danger" size="large" bind:tap="onLogout">退出登录</t-button>
+  </view>
+</view>

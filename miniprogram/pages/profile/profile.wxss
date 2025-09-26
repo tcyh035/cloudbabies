@@ -1,0 +1,103 @@
+.container {
+  padding-bottom: 40rpx;
+}
+
+.user-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30rpx;
+  padding: 30rpx;
+  background-color: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  margin-right: 20rpx;
+}
+
+.info .name {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.info .id {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.edit-profile {
+  color: #0052d9;
+}
+
+.baby-card {
+  margin: 30rpx;
+  padding: 30rpx;
+  background-color: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.baby-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.baby-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 20rpx 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.baby-avatar {
+  margin-right: 20rpx;
+}
+
+.baby-info {
+  flex: 1;
+}
+
+.baby-name {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.baby-age {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+
+.add-baby {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 30rpx 0;
+  color: #0052d9;
+}
+
+.add-text {
+  font-size: 28rpx;
+  margin-top: 10rpx;
+}
+
+.logout-button {
+  margin: 60rpx 30rpx;
+}

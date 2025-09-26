@@ -1,0 +1,63 @@
+<view class="container">
+  <!-- 标签页 -->
+  <t-tabs value="{{activeTab}}" bind:change="onTabChange" sticky>
+    <t-tab-panel label="身高体重" value="height-weight" />
+    <t-tab-panel label="头围" value="head" />
+    <t-tab-panel label="喂养量" value="feeding" />
+    <t-tab-panel label="疫苗" value="vaccine" />
+  </t-tabs>
+
+  <!-- 最新数据卡片 -->
+  <view class="data-cards">
+    <view class="section-title">最新数据</view>
+    <view class="cards-container">
+      <view class="data-card">
+        <view class="card-title">身高</view>
+        <view class="card-value">{{latestData.height}} cm</view>
+        <view class="card-date">{{latestData.date}}</view>
+      </view>
+      <view class="data-card">
+        <view class="card-title">体重</view>
+        <view class="card-value">{{latestData.weight}} kg</view>
+        <view class="card-date">{{latestData.date}}</view>
+      </view>
+      <view class="data-card" wx:if="{{activeTab === 'head'}}">
+        <view class="card-title">头围</view>
+        <view class="card-value">{{latestData.headCircumference}} cm</view>
+        <view class="card-date">{{latestData.date}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成长曲线 -->
+  <view class="growth-chart">
+    <view class="section-title">成长曲线</view>
+    <view class="chart-container">
+      <canvas canvas-id="growthChart" class="chart-canvas"></canvas>
+    </view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="history-records">
+    <view class="section-header">
+      <view class="section-title">历史记录</view>
+      <t-button size="small" variant="outline" bind:tap="onExportData">导出数据</t-button>
+    </view>
+    
+    <t-cell-group>
+      <t-cell wx:for="{{historyRecords}}" wx:key="id"
+        title="{{item.date}}"
+        description="{{activeTab === 'height-weight' ? '身高: ' + item.height + ' cm, 体重: ' + item.weight + ' kg' : activeTab === 'head' ? '头围: ' + item.headCircumference + ' cm' : activeTab === 'feeding' ? '喂养量: ' + item.feedingVolume + ' ml' : '疫苗: ' + item.vaccineName}}"
+        hover
+        arrow
+        bind:click="onRecordDetail"
+        data-id="{{item.id}}"
+      />
+    </t-cell-group>
+  </view>
+
+  <!-- 添加记录按钮 -->
+  <view class="add-button">
+    <t-fab icon="add" aria-label="添加记录" bind:click="onAddRecord" />
+  </view>
+</view>

@@ -1,0 +1,80 @@
+.container {
+  padding-bottom: 120rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.data-cards {
+  padding: 30rpx;
+}
+
+.cards-container {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.data-card {
+  width: 48%;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card-title {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.card-value {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #0052d9;
+  margin: 10rpx 0;
+}
+
+.card-date {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.growth-chart {
+  padding: 30rpx;
+  background-color: #fff;
+  margin: 0 30rpx 30rpx;
+  border-radius: 12rpx;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.chart-container {
+  height: 400rpx;
+  width: 100%;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.history-records {
+  padding: 0 30rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.add-button {
+  position: fixed;
+  right: 40rpx;
+  bottom: 140rpx;
+}

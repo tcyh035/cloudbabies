@@ -1,0 +1,93 @@
+<view class="container">
+  <!-- 标签页 -->
+  <t-tabs value="{{activeTab}}" bind:change="onTabChange">
+    <t-tab-panel label="提醒" value="reminders" />
+    <t-tab-panel label="通知" value="notifications" />
+  </t-tabs>
+
+  <!-- 提醒标签页内容 -->
+  <block wx:if="{{activeTab === 'reminders'}}">
+    <!-- 分类标题 -->
+    <view class="section-title">
+      <view class="title">今日提醒</view>
+      <view class="action" bind:tap="onAddReminder">添加提醒</view>
+    </view>
+
+    <!-- 今日提醒列表 -->
+    <view class="reminder-list">
+      <block wx:if="{{todayReminders.length === 0}}">
+        <t-empty icon="info-circle" description="今日暂无提醒" />
+      </block>
+      <block wx:else>
+        <t-swipe-cell wx:for="{{todayReminders}}" wx:key="id" right="{{rightSwipeActions}}">
+          <t-cell 
+            title="{{item.title}}" 
+            description="{{item.time}}" 
+            hover 
+            note="{{item.repeat}}"
+            left-icon="{{item.icon}}"
+            bind:click="onReminderDetail"
+            data-id="{{item.id}}"
+          />
+        </t-swipe-cell>
+      </block>
+    </view>
+
+    <!-- 分类标题 -->
+    <view class="section-title">
+      <view class="title">未来提醒</view>
+    </view>
+
+    <!-- 未来提醒列表 -->
+    <view class="reminder-list">
+      <block wx:if="{{futureReminders.length === 0}}">
+        <t-empty icon="info-circle" description="暂无未来提醒" />
+      </block>
+      <block wx:else>
+        <t-swipe-cell wx:for="{{futureReminders}}" wx:key="id" right="{{rightSwipeActions}}">
+          <t-cell 
+            title="{{item.title}}" 
+            description="{{item.date}} {{item.time}}" 
+            hover 
+            note="{{item.repeat}}"
+            left-icon="{{item.icon}}"
+            bind:click="onReminderDetail"
+            data-id="{{item.id}}"
+          />
+        </t-swipe-cell>
+      </block>
+    </view>
+  </block>
+
+  <!-- 通知标签页内容 -->
+  <block wx:if="{{activeTab === 'notifications'}}">
+    <!-- 通知列表 -->
+    <view class="notification-list">
+      <block wx:if="{{notifications.length === 0}}">
+        <t-empty icon="info-circle" description="暂无通知" />
+      </block>
+      <block wx:else>
+        <view class="notification-group" wx:for="{{notificationGroups}}" wx:key="date">
+          <view class="date-header">{{item.date}}</view>
+          <t-cell-group>
+            <t-cell 
+              wx:for="{{item.items}}" 
+              wx:for-item="notification" 
+              wx:key="id"
+              title="{{notification.title}}" 
+              description="{{notification.content}}" 
+              hover 
+              note="{{notification.time}}"
+              left-icon="{{notification.icon}}"
+              bind:click="onNotificationDetail"
+              data-id="{{notification.id}}"
+            />
+          </t-cell-group>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- 添加按钮 (仅在提醒标签页显示) -->
+  <t-fab wx:if="{{activeTab === 'reminders'}}" icon="add" bind:click="onAddReminder" aria-label="添加提醒" class="add-button" />
+</view>

@@ -1,0 +1,43 @@
+.container {
+  padding-bottom: 120rpx;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  padding-bottom: 10rpx;
+}
+
+.section-title .title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.section-title .action {
+  font-size: 28rpx;
+  color: #0052d9;
+}
+
+.reminder-list {
+  margin-bottom: 30rpx;
+}
+
+.date-header {
+  padding: 20rpx 30rpx;
+  font-size: 28rpx;
+  color: #999;
+  background-color: #f5f5f5;
+}
+
+.notification-group {
+  margin-bottom: 20rpx;
+}
+
+.add-button {
+  position: fixed;
+  right: 40rpx;
+  bottom: 140rpx;
+}

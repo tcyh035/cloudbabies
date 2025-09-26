@@ -1,0 +1,121 @@
+.container {
+  padding-bottom: 120rpx;
+}
+
+.date-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 0;
+  background-color: #fff;
+}
+
+.date {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin: 0 30rpx;
+}
+
+.summary-card {
+  margin: 30rpx;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card-title {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+}
+
+.summary-grid {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summary-item {
+  text-align: center;
+  width: 25%;
+}
+
+.item-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #0052d9;
+}
+
+.item-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.activity-list {
+  padding: 0 30rpx;
+}
+
+.activity-item {
+  display: flex;
+  margin-bottom: 30rpx;
+}
+
+.activity-time {
+  width: 100rpx;
+  font-size: 24rpx;
+  color: #999;
+  padding-top: 20rpx;
+}
+
+.activity-content {
+  flex: 1;
+  display: flex;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.activity-content.feeding {
+  border-left: 8rpx solid #0052d9;
+}
+
+.activity-content.diaper {
+  border-left: 8rpx solid #ed7b2f;
+}
+
+.activity-content.sleep {
+  border-left: 8rpx solid #9365f6;
+}
+
+.activity-content.other {
+  border-left: 8rpx solid #00a870;
+}
+
+.activity-icon {
+  margin-right: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.activity-details {
+  flex: 1;
+}
+
+.activity-title {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.activity-description {
+  font-size: 24rpx;
+  color: #666;
+  margin-top: 8rpx;
+}
+
+.add-button {
+  position: fixed;
+  right: 40rpx;
+  bottom: 140rpx;
+}
