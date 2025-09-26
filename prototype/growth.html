@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云上宝宝 - 生长记录</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tdesign-mobile-vue@0.12.0/dist/tdesign.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            padding-bottom: 60px;
+        }
+        .header {
+            background-color: white;
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #666;
+        }
+        .nav-item.active {
+            color: #0052d9;
+        }
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 2px;
+        }
+        .tab-bar {
+            display: flex;
+            background-color: white;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tab-item {
+            margin-right: 24px;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .tab-item.active {
+            color: #0052d9;
+            font-weight: 500;
+        }
+        .tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #0052d9;
+            border-radius: 3px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin: 16px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-title {
+            font-weight: 500;
+            font-size: 16px;
+            color: #333;
+        }
+        .card-body {
+            padding: 16px;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .data-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .data-label {
+            color: #666;
+            font-size: 14px;
+        }
+        .data-value {
+            font-weight: 500;
+            color: #333;
+        }
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+        .add-button {
+            position: fixed;
+            right: 20px;
+            bottom: 80px;
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background-color: #0052d9;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 82, 217, 0.3);
+        }
+        .metric-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .metric-title {
+            font-weight: 500;
+            color: #333;
+        }
+        .metric-date {
+            font-size: 12px;
+            color: #999;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0052d9;
+            margin-bottom: 8px;
+        }
+        .metric-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        .metric-change {
+            color: #00a870;
+        }
+        .metric-change.negative {
+            color: #e34d59;
+        }
+        .metric-standard {
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部栏 -->
+    <div class="header">
+        <div class="flex justify-between items-center">
+            <h1 class="text-lg font-bold">生长记录</h1>
+            <div class="flex items-center">
+                <div class="mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                </div>
+                <div>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 标签栏 -->
+    <div class="tab-bar">
+        <div class="tab-item active">身高体重</div>
+        <div class="tab-item">头围</div>
+        <div class="tab-item">喂养量</div>
+        <div class="tab-item">疫苗记录</div>
+    </div>
+
+    <!-- 最新数据卡片 -->
+    <div class="mx-4 mt-4">
+        <div class="flex justify-between items-center mb-2">
+            <h2 class="text-lg font-bold">最新数据</h2>
+            <div class="text-sm text-blue-600">查看全部</div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-header">
+                <div class="metric-title">身高</div>
+                <div class="metric-date">2023-06-15</div>
+            </div>
+            <div class="metric-value">72.5 cm</div>
+            <div class="metric-info">
+                <div class="metric-change">+1.2 cm (较上次)</div>
+                <div class="metric-standard">标准范围: 70-75 cm</div>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-header">
+                <div class="metric-title">体重</div>
+                <div class="metric-date">2023-06-15</div>
+            </div>
+            <div class="metric-value">8.6 kg</div>
+            <div class="metric-info">
+                <div class="metric-change">+0.4 kg (较上次)</div>
+                <div class="metric-standard">标准范围: 8.0-9.5 kg</div>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-header">
+                <div class="metric-title">头围</div>
+                <div class="metric-date">2023-06-15</div>
+            </div>
+            <div class="metric-value">44.2 cm</div>
+            <div class="metric-info">
+                <div class="metric-change">+0.3 cm (较上次)</div>
+                <div class="metric-standard">标准范围: 43-46 cm</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 生长曲线图 -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">生长曲线</div>
+            <div class="text-sm text-blue-600">切换指标</div>
+        </div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录 -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">历史记录</div>
+            <div class="text-sm text-blue-600">筛选</div>
+        </div>
+        <div class="card-body p-0">
+            <div class="data-row p-4">
+                <div>
+                    <div class="data-label">2023-06-15</div>
+                    <div class="text-xs text-gray-500">8个月12天</div>
+                </div>
+                <div class="flex">
+                    <div class="mr-4">
+                        <div class="data-label">身高</div>
+                        <div class="data-value">72.5 cm</div>
+                    </div>
+                    <div class="mr-4">
+                        <div class="data-label">体重</div>
+                        <div class="data-value">8.6 kg</div>
+                    </div>
+                    <div>
+                        <div class="data-label">头围</div>
+                        <div class="data-value">44.2 cm</div>
+                    </div>
+                </div>
+            </div>
+            <div class="data-row p-4">
+                <div>
+                    <div class="data-label">2023-05-15</div>
+                    <div class="text-xs text-gray-500">7个月12天</div>
+                </div>
+                <div class="flex">
+                    <div class="mr-4">
+                        <div class="data-label">身高</div>
+                        <div class="data-value">71.3 cm</div>
+                    </div>
+                    <div class="mr-4">
+                        <div class="data-label">体重</div>
+                        <div class="data-value">8.2 kg</div>
+                    </div>
+                    <div>
+                        <div class="data-label">头围</div>
+                        <div class="data-value">43.9 cm</div>
+                    </div>
+                </div>
+            </div>
+            <div class="data-row p-4">
+                <div>
+                    <div class="data-label">2023-04-15</div>
+                    <div class="text-xs text-gray-500">6个月12天</div>
+                </div>
+                <div class="flex">
+                    <div class="mr-4">
+                        <div class="data-label">身高</div>
+                        <div class="data-value">70.1 cm</div>
+                    </div>
+                    <div class="mr-4">
+                        <div class="data-label">体重</div>
+                        <div class="data-value">7.8 kg</div>
+                    </div>
+                    <div>
+                        <div class="data-label">头围</div>
+                        <div class="data-value">43.5 cm</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加按钮 -->
+    <div class="add-button">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="nav-bar">
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+            </div>
+            <div>首页</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </div>
+            <div>相册</div>
+        </div>
+        <div class="nav-item active">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div>记录</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <div>我的</div>
+        </div>
+    </div>
+
+    <script>
+        // 生长曲线图表
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['3个月', '4个月', '5个月', '6个月', '7个月', '8个月'],
+                datasets: [{
+                    label: '身高 (cm)',
+                    data: [62.5, 65.3, 67.8, 70.1, 71.3, 72.5],
+                    borderColor: '#0052d9',
+                    backgroundColor: 'rgba(0, 82, 217, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: '标准身高范围',
+                    data: [61.0, 64.0, 66.5, 69.0, 70.5, 72.0],
+                    borderColor: 'rgba(0, 168, 112, 0.5)',
+                    borderWidth: 1,
+                    borderDash: [5, 5],
+                    fill: false,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 60,
+                        max: 75
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

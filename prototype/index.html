@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云上宝宝 - 原型</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tdesign-icons-vue-next/dist/index.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        .prototype-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px;
+        }
+        .phone-frame {
+            width: 390px; /* iPhone 15 Pro 宽度 */
+            height: 844px; /* iPhone 15 Pro 高度 */
+            background-color: white;
+            border-radius: 44px; /* iPhone 15 Pro 圆角 */
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border: 10px solid #1a1a1a;
+        }
+        /* 已移除刘海设计 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .screen-title {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-size: 18px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">云上宝宝小程序原型</h1>
+        
+        <div class="prototype-container">
+            <!-- 首页 -->
+            <div>
+                <div class="screen-title">首页</div>
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <iframe src="home.html" title="首页"></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 云相册 -->
+            <div>
+                <div class="screen-title">云相册</div>
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <iframe src="photos.html" title="云相册"></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 生长记录 -->
+            <div>
+                <div class="screen-title">生长记录</div>
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <iframe src="growth.html" title="生长记录"></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 活动记录 -->
+            <div>
+                <div class="screen-title">活动记录</div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="phone-screen">
+                        <iframe src="activities.html" title="活动记录"></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 提醒与通知 -->
+            <div>
+                <div class="screen-title">提醒与通知</div>
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <iframe src="notifications.html" title="提醒与通知"></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 我的 -->
+            <div>
+                <div class="screen-title">我的</div>
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <iframe src="profile.html" title="我的"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
