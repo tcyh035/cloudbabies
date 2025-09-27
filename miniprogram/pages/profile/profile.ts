@@ -43,17 +43,35 @@ Page({
         throw new Error('获取用户信息失败');
       }
 
-      // 使用默认用户信息进行登录
-      const defaultUserInfo = {
-        nickName: '微信用户',
-        avatarUrl: 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0',
-        gender: 0,
-        country: '',
-        province: '',
-        city: ''
-      };
+      // 检查用户是否已存在，保留原有信息
+      const userRes = await wx.cloud.callFunction({
+        name: 'getUserInfo'
+      });
 
-      const updateRes = await app.login(defaultUserInfo);
+      let userInfo;
+      if (userRes.result.success && userRes.result.data) {
+        // 用户已存在，使用原有信息
+        userInfo = {
+          nickName: userRes.result.data.nickName || '微信用户',
+          avatarUrl: userRes.result.data.avatarUrl || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0',
+          gender: userRes.result.data.gender || 0,
+          country: userRes.result.data.country || '',
+          province: userRes.result.data.province || '',
+          city: userRes.result.data.city || ''
+        };
+      } else {
+        // 新用户，使用默认信息
+        userInfo = {
+          nickName: '微信用户',
+          avatarUrl: 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0',
+          gender: 0,
+          country: '',
+          province: '',
+          city: ''
+        };
+      }
+
+      const updateRes = await app.login(userInfo);
 
       if (updateRes.success) {
         this.setData({
@@ -98,11 +116,161 @@ Page({
     }
   },
 
+  // 头像上传
+  async onAvatarUpload() {
+    try {
+      // 检查是否已登录
+      if (!this.data.isLoggedIn || !this.data.userInfo) {
+        wx.showToast({
+          title: '请先登录',
+          icon: 'error'
+        });
+        return;
+      }
+
+      // 选择图片
+      const chooseResult = await wx.chooseImage({
+        count: 1,
+        sizeType: ['compressed'],
+        sourceType: ['album', 'camera'],
+        success: (res) => {
+          if (res.tempFilePaths.length === 0) {
+            return;
+          }
+          this.processAvatarUpload(res.tempFilePaths[0]);
+        },
+        fail: (error) => {
+          console.error('选择图片失败:', error);
+          wx.showToast({
+            title: '选择图片失败',
+            icon: 'error'
+          });
+        }
+      });
+
+    } catch (error) {
+      console.error('头像上传失败:', error);
+      wx.showToast({
+        title: '上传失败，请重试',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 处理头像上传
+  async processAvatarUpload(filePath: string) {
+    try {
+      wx.showLoading({
+        title: '上传中...'
+      });
+
+      // 先上传到临时存储
+      const tempUploadResult = await wx.cloud.uploadFile({
+        cloudPath: `temp/${Date.now()}-${filePath.split('/').pop()}`,
+        filePath: filePath
+      });
+
+      // 调用云函数处理头像
+      const avatarResult = await wx.cloud.callFunction({
+        name: 'uploadAvatar',
+        data: {
+          fileId: tempUploadResult.fileID
+        }
+      });
+
+      if (avatarResult.result.success) {
+        // 更新本地用户信息
+        this.setData({
+          'userInfo.avatarUrl': avatarResult.result.avatarUrl
+        });
+
+        // 更新全局用户信息
+        if (app.globalData.userInfo) {
+          app.globalData.userInfo.avatarUrl = avatarResult.result.avatarUrl;
+        }
+
+        wx.hideLoading();
+        wx.showToast({
+          title: '头像上传成功',
+          icon: 'success'
+        });
+      } else {
+        throw new Error(avatarResult.result.message || '头像上传失败');
+      }
+
+    } catch (error) {
+      wx.hideLoading();
+      console.error('头像上传失败:', error);
+      wx.showToast({
+        title: '上传失败，请重试',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 编辑资料
   onEditProfile() {
-    wx.showToast({
-      title: '编辑资料功能开发中',
-      icon: 'none'
+    wx.showModal({
+      title: '修改昵称',
+      editable: true,
+      placeholderText: '请输入新昵称',
+      confirmText: '确定',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm && res.content && res.content.trim()) {
+          this.updateUserProfile({
+            nickName: res.content.trim()
+          });
+        } else if (res.confirm && (!res.content || !res.content.trim())) {
+          wx.showToast({
+            title: '昵称不能为空',
+            icon: 'error'
+          });
+        }
+      }
     });
+  },
+
+  // 更新用户资料
+  async updateUserProfile(userInfo: any) {
+    try {
+      wx.showLoading({
+        title: '更新中...'
+      });
+
+      const result = await wx.cloud.callFunction({
+        name: 'updateUserProfile',
+        data: {
+          userInfo: userInfo
+        }
+      });
+
+      if (result.result.success) {
+        // 更新本地用户信息
+        this.setData({
+          userInfo: result.result.userInfo
+        });
+
+        // 更新全局用户信息
+        app.globalData.userInfo = result.result.userInfo;
+
+        wx.hideLoading();
+        wx.showToast({
+          title: '更新成功',
+          icon: 'success'
+        });
+      } else {
+        throw new Error(result.result.message || '更新失败');
+      }
+
+    } catch (error) {
+      wx.hideLoading();
+      console.error('更新用户信息失败:', error);
+      wx.showToast({
+        title: '更新失败，请重试',
+        icon: 'error'
+      });
+    }
   },
 
   onBabyDetail(e) {

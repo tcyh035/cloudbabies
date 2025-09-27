@@ -49,9 +49,9 @@ App<IAppOption>({
       })
 
       if (res.result.success) {
+        // 使用云函数返回的完整用户信息
         this.globalData.userInfo = {
-          ...userInfo,
-          _id: res.result.userId,
+          ...res.result.userInfo,
           isLogin: true
         }
         this.globalData.isLoggedIn = true

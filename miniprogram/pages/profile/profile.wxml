@@ -16,10 +16,13 @@
     <!-- 用户信息卡片 -->
     <view class="user-card">
       <view class="user-info">
-        <t-avatar class="avatar" image="{{userInfo.avatarUrl}}" size="large" />
+        <view class="avatar-container" bind:tap="onAvatarUpload">
+          <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+          <view class="avatar-edit-hint">更换头像</view>
+        </view>
         <view class="info">
           <view class="name">{{userInfo.nickName}}</view>
-          <view class="id">ID: {{userInfo._id}}</view>
+          <view class="account-info">微信账号</view>
         </view>
       </view>
       <view class="edit-profile" bind:tap="onEditProfile">
