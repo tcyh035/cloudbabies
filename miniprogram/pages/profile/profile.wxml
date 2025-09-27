@@ -13,86 +13,145 @@
 
   <!-- 已登录状态 -->
   <view wx:else>
-    <!-- 用户信息卡片 -->
-    <view class="user-card">
-      <view class="user-info">
-        <view class="avatar-container" bind:tap="onAvatarUpload">
-          <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-          <view class="avatar-edit-hint">更换头像</view>
-        </view>
-        <view class="info">
-          <view class="name">{{userInfo.nickName}}</view>
-          <view class="account-info">微信账号</view>
-        </view>
+    <!-- 个人资料头部 -->
+    <view class="profile-header">
+      <view class="profile-avatar" bind:tap="onAvatarUpload">
+        <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+        <view class="avatar-edit-hint">更换头像</view>
       </view>
-      <view class="edit-profile" bind:tap="onEditProfile">
-        <t-icon name="edit" size="48rpx" />
+      <view class="profile-info">
+        <view class="profile-name">{{userInfo.nickName}}</view>
+        <view class="profile-id">微信账号</view>
       </view>
+      <view class="profile-edit" bind:tap="onEditProfile">编辑</view>
     </view>
 
-  <!-- 宝宝信息卡片 -->
-  <view class="baby-card">
-    <view class="section-title">宝宝信息</view>
-    <view class="baby-list">
-      <view class="baby-item" wx:for="{{babies}}" wx:key="_id" bind:tap="onBabyDetail" data-id="{{item._id}}">
-        <t-avatar class="baby-avatar" image="{{item.avatarUrl}}" size="medium" />
-        <view class="baby-info">
+    <!-- 宝宝切换卡片 -->
+    <view class="baby-card">
+      <view class="baby-header">
+        <view class="baby-title">我的宝宝</view>
+        <view class="baby-add" bind:tap="onAddBaby">
+          <t-icon name="add" size="32rpx" />
+          添加宝宝
+        </view>
+      </view>
+      <scroll-view class="baby-list" scroll-x="true">
+        <view class="baby-item {{index === 0 ? 'active' : ''}}" wx:for="{{babies}}" wx:key="_id" bind:tap="onBabyDetail" data-id="{{item._id}}">
+          <view class="baby-avatar">
+            <image src="{{item.avatarUrl || '/assets/default-baby.png'}}" mode="aspectFill" />
+          </view>
           <view class="baby-name">{{item.name}}</view>
-          <view class="baby-age">{{item.birthday}}</view>
         </view>
-        <t-icon name="chevron-right" size="48rpx" />
+        <view class="baby-item add-baby-item" bind:tap="onAddBaby">
+          <view class="baby-avatar add-avatar">
+            <t-icon name="add" size="40rpx" color="#999" />
+          </view>
+          <view class="baby-name">添加</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 数据统计卡片 -->
+    <view class="stats-card">
+      <view class="stats-header">
+        <view class="stats-title">本月数据统计</view>
+        <view class="stats-more" bind:tap="onViewMoreStats">查看更多</view>
       </view>
-      <view class="add-baby" bind:tap="onAddBaby">
-        <t-icon name="add-circle" size="80rpx" />
-        <view class="add-text">添加宝宝</view>
+      <view class="stats-grid">
+        <view class="stats-item">
+          <view class="stats-value">{{stats.photoCount}}</view>
+          <view class="stats-label">照片数量</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-value">{{stats.growthRecords}}</view>
+          <view class="stats-label">成长记录</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-value">{{stats.activityRecords}}</view>
+          <view class="stats-label">活动记录</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-value">{{stats.reminders}}</view>
+          <view class="stats-label">提醒设置</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-value">{{stats.familyMembers}}</view>
+          <view class="stats-label">家庭成员</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-value">{{stats.shareCount}}</view>
+          <view class="stats-label">分享次数</view>
+        </view>
       </view>
     </view>
-  </view>
 
-  <!-- 功能列表 -->
-  <view class="menu-card">
-    <view class="menu-section">
-      <view class="menu-item" bind:tap="onFamilySharing">
-        <view class="menu-icon">👨‍👩‍👧‍👦</view>
-        <view class="menu-text">家庭共享</view>
-        <view class="menu-arrow">›</view>
+    <!-- 菜单列表 -->
+    <view class="menu-card">
+      <view class="menu-section">
+        <view class="menu-title">宝宝管理</view>
+        <view class="menu-item" bind:tap="onBabyInfo">
+          <view class="menu-icon baby">👶</view>
+          <view class="menu-content">
+            <view class="menu-label">宝宝信息</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
+        <view class="menu-item" bind:tap="onFamilySharing">
+          <view class="menu-icon family">👨‍👩‍👧‍👦</view>
+          <view class="menu-content">
+            <view class="menu-label">家庭成员</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
       </view>
-      <view class="menu-item" bind:tap="onDataBackup">
-        <view class="menu-icon">☁️</view>
-        <view class="menu-text">数据备份</view>
-        <view class="menu-arrow">›</view>
+
+      <view class="menu-section">
+        <view class="menu-title">应用设置</view>
+        <view class="menu-item" bind:tap="onGeneralSettings">
+          <view class="menu-icon settings">⚙️</view>
+          <view class="menu-content">
+            <view class="menu-label">通用设置</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
+        <view class="menu-item" bind:tap="onNotifications">
+          <view class="menu-icon settings">🔔</view>
+          <view class="menu-content">
+            <view class="menu-label">消息通知</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
+        <view class="menu-item" bind:tap="onPrivacySettings">
+          <view class="menu-icon settings">🔒</view>
+          <view class="menu-content">
+            <view class="menu-label">隐私设置</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
       </view>
-      <view class="menu-item" bind:tap="onPrivacySettings">
-        <view class="menu-icon">🔒</view>
-        <view class="menu-text">隐私设置</view>
-        <view class="menu-arrow">›</view>
+
+      <view class="menu-section">
+        <view class="menu-title">关于我们</view>
+        <view class="menu-item" bind:tap="onFeedback">
+          <view class="menu-icon feedback">💬</view>
+          <view class="menu-content">
+            <view class="menu-label">意见反馈</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
+        <view class="menu-item" bind:tap="onAbout">
+          <view class="menu-icon about">ℹ️</view>
+          <view class="menu-content">
+            <view class="menu-label">关于云上宝宝</view>
+          </view>
+          <view class="menu-arrow">›</view>
+        </view>
       </view>
     </view>
-  </view>
 
-  <view class="menu-card">
-    <view class="menu-section">
-      <view class="menu-item" bind:tap="onHelp">
-        <view class="menu-icon">❓</view>
-        <view class="menu-text">使用帮助</view>
-        <view class="menu-arrow">›</view>
-      </view>
-      <view class="menu-item" bind:tap="onFeedback">
-        <view class="menu-icon">💬</view>
-        <view class="menu-text">意见反馈</view>
-        <view class="menu-arrow">›</view>
-      </view>
-      <view class="menu-item" bind:tap="onAbout">
-        <view class="menu-icon">ℹ️</view>
-        <view class="menu-text">关于云上宝宝</view>
-        <view class="menu-arrow">›</view>
-      </view>
+    <!-- 退出登录按钮 -->
+    <view class="logout-button">
+      <button class="logout-btn" bind:tap="onLogout">退出登录</button>
     </view>
-  </view>
-
-  <!-- 退出登录按钮 -->
-  <view class="logout-button">
-    <button class="logout-btn" bind:tap="onLogout">退出登录</button>
-  </view>
   </view>
 </view>

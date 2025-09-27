@@ -4,7 +4,16 @@ Page({
   data: {
     userInfo: null, // 初始状态未登录
     babies: [],
-    isLoggedIn: false
+    isLoggedIn: false,
+    // Mock统计数据
+    stats: {
+      photoCount: 128,
+      growthRecords: 24,
+      activityRecords: 186,
+      reminders: 8,
+      familyMembers: 3,
+      shareCount: 12
+    }
   },
 
   onLoad() {
@@ -286,6 +295,38 @@ Page({
       title: '添加宝宝',
       content: '添加宝宝功能正在开发中',
       showCancel: false
+    });
+  },
+
+  // 查看更多统计
+  onViewMoreStats() {
+    wx.showToast({
+      title: '统计详情功能开发中',
+      icon: 'none'
+    });
+  },
+
+  // 宝宝信息管理
+  onBabyInfo() {
+    wx.showToast({
+      title: '宝宝信息管理功能开发中',
+      icon: 'none'
+    });
+  },
+
+  // 通用设置
+  onGeneralSettings() {
+    wx.showToast({
+      title: '通用设置功能开发中',
+      icon: 'none'
+    });
+  },
+
+  // 消息通知
+  onNotifications() {
+    wx.showToast({
+      title: '消息通知功能开发中',
+      icon: 'none'
     });
   },
 
