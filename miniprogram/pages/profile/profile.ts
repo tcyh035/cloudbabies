@@ -412,133 +412,42 @@ Page({
       });
 
       console.log('开始上传头像，文件路径:', filePath);
-      console.log('文件是否存在检查:', {
-        path: filePath,
-        length: filePath.length,
-        isTemp: filePath.includes('tmp'),
-        isHttp: filePath.startsWith('http')
-      });
 
       // 检查文件路径有效性
       if (!filePath || typeof filePath !== 'string') {
         throw new Error('无效的文件路径');
       }
 
-      // 先上传到临时存储，使用更安全的路径
-      const tempFileName = `temp/avatar_${Date.now()}_${Math.random().toString(36).substr(2, 9)}.jpg`;
-      console.log('准备上传临时文件:', {
-        originalPath: filePath,
-        tempPath: tempFileName
-      });
+      // 优先使用直接上传方法
+      try {
+        const result = await this.uploadAvatarDirect(filePath);
+        console.log('直接上传成功');
+        return result;
+      } catch (directError) {
+        console.log('直接上传失败，尝试云函数方法:', directError);
 
-      // 添加重试逻辑
-      let retryCount = 0;
-      const maxRetries = 3;
-      let tempUploadResult;
+        // 如果直接上传失败，尝试云函数方法
+        const tempFileName = `temp/avatar_${Date.now()}_${Math.random().toString(36).substr(2, 9)}.jpg`;
 
-      while (retryCount < maxRetries) {
-        try {
-          // 在重试前添加延迟，避免连续快速请求
-          if (retryCount > 0) {
-            await new Promise(resolve => setTimeout(resolve, 1500));
-          }
-
-          tempUploadResult = await wx.cloud.uploadFile({
-            cloudPath: tempFileName,
-            filePath: filePath
-          });
-
-          // 如果成功，退出重试循环
-          if (tempUploadResult && tempUploadResult.fileID) {
-            break;
-          }
-        } catch (uploadError) {
-          retryCount++;
-          console.error(`临时文件上传失败，第${retryCount}次重试:`, uploadError);
-
-          // 特殊处理ENOENT错误（文件系统错误）
-          if (uploadError.message && uploadError.message.includes('ENOENT')) {
-            console.error('检测到文件系统错误，可能是微信开发者工具的问题');
-            wx.showToast({
-              title: '文件系统错误，请重试',
-              icon: 'error',
-              duration: 3000
-            });
-
-            if (retryCount >= maxRetries) {
-              // 提供用户友好的错误信息
-              wx.showModal({
-                title: '上传失败',
-                content: '检测到文件系统错误，这可能是微信开发者工具的问题。建议：\n1. 重启微信开发者工具\n2. 清除开发者工具缓存\n3. 尝试使用真机调试',
-                showCancel: false
-              });
-              throw new Error('文件系统错误，请重启开发者工具');
-            }
-          }
-
-          if (retryCount >= maxRetries) {
-            throw uploadError;
-          }
-        }
-      }
-
-      console.log('临时文件上传结果:', tempUploadResult);
-
-      if (!tempUploadResult || !tempUploadResult.fileID) {
-        console.error('临时文件上传失败，结果:', tempUploadResult);
-        throw new Error('临时文件上传失败');
-      }
-
-      console.log('临时文件上传成功，fileID:', tempUploadResult.fileID);
-
-      // 调用云函数处理头像
-      console.log('准备调用云函数 uploadAvatar，参数:', {
-        fileId: tempUploadResult.fileID,
-        fileIdLength: tempUploadResult.fileID.length
-      });
-
-      const avatarResult = await wx.cloud.callFunction({
-        name: 'uploadAvatar',
-        data: {
-          fileId: tempUploadResult.fileID
-        }
-      });
-
-      console.log('云函数调用结果:', {
-        result: avatarResult.result,
-        errMsg: avatarResult.errMsg,
-        requestID: avatarResult.requestID
-      });
-
-      if (!avatarResult.result) {
-        console.error('云函数返回空结果');
-        throw new Error('云函数调用失败，返回空结果');
-      }
-
-      console.log('头像处理结果:', avatarResult.result);
-
-      if (avatarResult.result.success) {
-        console.log('头像上传成功，新URL:', avatarResult.result.avatarUrl);
-
-        // 重新获取最新的用户信息
-        const userRes = await wx.cloud.callFunction({
-          name: 'getUserInfo'
+        const tempUploadResult = await wx.cloud.uploadFile({
+          cloudPath: tempFileName,
+          filePath: filePath
         });
 
-        console.log('获取用户信息结果:', userRes.result);
+        if (!tempUploadResult.fileID) {
+          throw new Error('临时文件上传失败');
+        }
 
-        if (userRes.result.success && userRes.result.data) {
-          // 更新本地用户信息
-          this.setData({
-            userInfo: userRes.result.data
-          });
+        // 调用云函数处理头像
+        const avatarResult = await wx.cloud.callFunction({
+          name: 'uploadAvatar',
+          data: {
+            fileId: tempUploadResult.fileID
+          }
+        });
 
-          // 更新全局用户信息
-          app.globalData.userInfo = userRes.result.data;
-
-          console.log('用户信息更新成功');
-        } else {
-          // 如果获取失败，至少更新头像URL
+        if (avatarResult.result && avatarResult.result.success) {
+          // 更新本地显示
           this.setData({
             'userInfo.avatarUrl': avatarResult.result.avatarUrl
           });
@@ -547,30 +456,15 @@ Page({
             app.globalData.userInfo.avatarUrl = avatarResult.result.avatarUrl;
           }
 
-          console.log('头像URL更新成功');
-        }
+          wx.hideLoading();
+          wx.showToast({
+            title: '头像上传成功',
+            icon: 'success'
+          });
 
-        wx.hideLoading();
-        wx.showToast({
-          title: '头像上传成功',
-          icon: 'success'
-        });
-
-        // 显示调试信息（开发时使用）
-        if (avatarResult.result.debug) {
-          console.log('调试信息:', avatarResult.result.debug);
-        }
-      } else {
-        console.error('头像处理失败:', avatarResult.result);
-
-        // 如果云函数失败，尝试使用直接上传方法
-        console.log('尝试使用直接上传方法...');
-        try {
-          await this.uploadAvatarDirect(filePath);
-          return; // 直接上传成功，结束处理
-        } catch (directError) {
-          console.error('直接上传也失败:', directError);
-          throw new Error(avatarResult.result.message || '头像上传失败');
+          return avatarResult.result.avatarUrl;
+        } else {
+          throw new Error(avatarResult.result?.message || '头像上传失败');
         }
       }
 
