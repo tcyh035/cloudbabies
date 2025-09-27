@@ -1,0 +1,163 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="title">添加宝宝</view>
+    <view class="subtitle">记录宝宝的重要信息</view>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form-container">
+    <!-- 头像上传 -->
+    <view class="form-section">
+      <view class="section-title">宝宝头像</view>
+      <view class="avatar-upload" bind:tap="onChooseAvatar">
+        <image
+          class="avatar"
+          src="{{formData.avatarUrl || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'}}"
+          mode="aspectFill"
+        />
+        <view class="avatar-hint">
+          <t-icon name="camera" size="48rpx" color="#666" />
+          <text>点击上传头像</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-title">基本信息</view>
+
+      <view class="form-item">
+        <view class="form-label required">宝宝姓名</view>
+        <input
+          class="form-input"
+          placeholder="请输入宝宝姓名"
+          value="{{formData.name}}"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">小名/昵称</view>
+        <input
+          class="form-input"
+          placeholder="请输入宝宝小名"
+          value="{{formData.nickname}}"
+          bindinput="onNicknameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">性别</view>
+        <view class="gender-options">
+          <view
+            class="gender-option {{formData.gender === 'male' ? 'active' : ''}}"
+            bind:tap="onGenderSelect"
+            data-gender="male"
+          >
+            <text class="gender-icon">👦</text>
+            <text>男孩</text>
+          </view>
+          <view
+            class="gender-option {{formData.gender === 'female' ? 'active' : ''}}"
+            bind:tap="onGenderSelect"
+            data-gender="female"
+          >
+            <text class="gender-icon">👧</text>
+            <text>女孩</text>
+          </view>
+          <view
+            class="gender-option {{formData.gender === 'unknown' ? 'active' : ''}}"
+            bind:tap="onGenderSelect"
+            data-gender="unknown"
+          >
+            <text class="gender-icon">🤔</text>
+            <text>暂不填写</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label required">出生日期</view>
+        <picker
+          mode="date"
+          value="{{formData.birthDate}}"
+          bindchange="onBirthDateChange"
+        >
+          <view class="picker-input">
+            {{formData.birthDate || '请选择出生日期'}}
+            <t-icon name="chevron-right" size="32rpx" color="#999" />
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 健康信息 -->
+    <view class="form-section">
+      <view class="section-title">健康信息（选填）</view>
+
+      <view class="form-item">
+        <view class="form-label">出生体重</view>
+        <view class="input-with-unit">
+          <input
+            class="form-input"
+            type="number"
+            placeholder="请输入体重"
+            value="{{formData.weight}}"
+            bindinput="onWeightInput"
+          />
+          <text class="unit">kg</text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">出生身高</view>
+        <view class="input-with-unit">
+          <input
+            class="form-input"
+            type="number"
+            placeholder="请输入身高"
+            value="{{formData.height}}"
+            bindinput="onHeightInput"
+          />
+          <text class="unit">cm</text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">血型</view>
+        <picker
+          mode="selector"
+          range="{{bloodTypes}}"
+          value="{{bloodTypes.indexOf(formData.bloodType)}}"
+          bindchange="onBloodTypeChange"
+        >
+          <view class="picker-input">
+            {{formData.bloodType || '请选择血型'}}
+            <t-icon name="chevron-right" size="32rpx" color="#999" />
+          </view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="footer-buttons">
+    <button class="cancel-btn" bind:tap="onCancel">取消</button>
+    <button
+      class="submit-btn"
+      bind:tap="onSubmit"
+      disabled="{{!isFormValid}}"
+    >
+      确认添加
+    </button>
+  </view>
+
+  <!-- 加载提示 -->
+  <view class="loading-overlay" wx:if="{{loading}}">
+    <view class="loading-content">
+      <t-loading />
+      <text>正在添加宝宝...</text>
+    </view>
+  </view>
+</view>

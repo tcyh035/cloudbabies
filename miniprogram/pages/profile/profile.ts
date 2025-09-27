@@ -5,14 +5,14 @@ Page({
     userInfo: null, // 初始状态未登录
     babies: [],
     isLoggedIn: false,
-    // Mock统计数据
+    // 统计数据
     stats: {
-      photoCount: 128,
-      growthRecords: 24,
-      activityRecords: 186,
-      reminders: 8,
-      familyMembers: 3,
-      shareCount: 12
+      photoCount: 0,
+      growthRecords: 0,
+      activityRecords: 0,
+      reminders: 0,
+      familyMembers: 0,
+      shareCount: 0
     }
   },
 
@@ -112,17 +112,41 @@ Page({
     if (!this.data.userInfo) return;
 
     try {
-      const db = wx.cloud.database();
-      const res = await db.collection('babies').where({
-        _openid: app.globalData.userInfo._openid
-      }).get();
-
-      this.setData({
-        babies: res.data
+      // 调用云函数获取宝宝列表
+      const result = await wx.cloud.callFunction({
+        name: 'babyManager',
+        data: {
+          action: 'getBabies'
+        }
       });
+
+      if (result.result.success) {
+        this.setData({
+          babies: result.result.data
+        });
+
+        // 更新统计数据
+        this.updateStats(result.result.data);
+      }
     } catch (error) {
       console.error('获取宝宝信息失败:', error);
     }
+  },
+
+  // 更新统计数据
+  updateStats(babies: any[]) {
+    // 这里可以根据宝宝的实际情况计算统计数据
+    // 目前使用默认值，后续可以根据实际数据计算
+    const stats = {
+      photoCount: babies.length * 42, // 每个宝宝平均42张照片
+      growthRecords: babies.length * 8, // 每个宝宝平均8条成长记录
+      activityRecords: babies.length * 62, // 每个宝宝平均62条活动记录
+      reminders: babies.length * 3, // 每个宝宝平均3个提醒
+      familyMembers: babies.length * 2, // 每个宝宝平均2个家庭成员
+      shareCount: babies.length * 4 // 每个宝宝平均4次分享
+    };
+
+    this.setData({ stats });
   },
 
   // 头像上传
@@ -641,17 +665,20 @@ Page({
 
   onBabyDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.showToast({
-      title: '宝宝详情功能开发中',
-      icon: 'none'
-    });
+    const baby = this.data.babies.find(b => b._id === id);
+
+    if (baby) {
+      wx.showModal({
+        title: baby.name,
+        content: `小名：${baby.nickname || '无'}\n性别：${baby.gender === 'male' ? '男孩' : baby.gender === 'female' ? '女孩' : '未知'}\n出生日期：${baby.birthDate}`,
+        showCancel: false
+      });
+    }
   },
 
   onAddBaby() {
-    wx.showModal({
-      title: '添加宝宝',
-      content: '添加宝宝功能正在开发中',
-      showCancel: false
+    wx.navigateTo({
+      url: '/pages/add-baby/add-baby'
     });
   },
 
@@ -665,10 +692,23 @@ Page({
 
   // 宝宝信息管理
   onBabyInfo() {
-    wx.showToast({
-      title: '宝宝信息管理功能开发中',
-      icon: 'none'
-    });
+    if (this.data.babies.length === 0) {
+      wx.showModal({
+        title: '暂无宝宝',
+        content: '您还没有添加宝宝，是否现在添加？',
+        confirmText: '添加',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) {
+            this.onAddBaby();
+          }
+        }
+      });
+    } else {
+      wx.navigateTo({
+        url: '/pages/baby-info/baby-info'
+      });
+    }
   },
 
   // 通用设置

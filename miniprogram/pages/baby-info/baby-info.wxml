@@ -1,0 +1,82 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="title">宝宝信息管理</view>
+    <view class="subtitle">管理您的宝宝信息</view>
+  </view>
+
+  <!-- 宝宝列表 -->
+  <view class="baby-list-container" wx:if="{{babies.length > 0}}">
+    <view class="baby-card" wx:for="{{babies}}" wx:key="_id">
+      <view class="baby-header">
+        <view class="baby-info">
+          <view class="baby-name-row">
+            <image class="baby-avatar" src="{{item.avatarUrl || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'}}" mode="aspectFill" />
+            <view class="baby-details">
+              <view class="baby-name">{{item.name}}</view>
+              <view class="baby-subtitle">{{item.nickname || '无小名'}}</view>
+            </view>
+          </view>
+          <view class="baby-tags">
+            <view class="tag gender-{{item.gender}}" wx:if="{{item.gender !== 'unknown'}}">
+              {{item.gender === 'male' ? '男孩' : '女孩'}}
+            </view>
+            <view class="tag age">{{item.ageText}}</view>
+            <view class="tag default" wx:if="{{item.isDefault}}">默认宝宝</view>
+          </view>
+        </view>
+        <view class="baby-actions">
+          <view class="action-btn camera-btn" bind:tap="onChangeBabyAvatar" data-baby="{{item}}">
+            <t-icon name="camera" size="32rpx" color="#0052d9" />
+            <text class="btn-hint">换头像</text>
+          </view>
+          <view class="action-btn edit-btn" bind:tap="onEditBaby" data-baby="{{item}}">
+            <t-icon name="edit" size="32rpx" color="#666" />
+            <text class="btn-hint">编辑</text>
+          </view>
+          <view class="action-btn delete-btn" bind:tap="onDeleteBaby" data-id="{{item._id}}" wx:if="{{!item.isDefault}}">
+            <t-icon name="delete" size="32rpx" color="#ff4757" />
+            <text class="btn-hint">删除</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="baby-details-section">
+        <view class="detail-row">
+          <view class="detail-label">出生日期</view>
+          <view class="detail-value">{{item.formattedBirthDate}}</view>
+        </view>
+        <view class="detail-row" wx:if="{{item.weight > 0}}">
+          <view class="detail-label">出生体重</view>
+          <view class="detail-value">{{item.weight}} kg</view>
+        </view>
+        <view class="detail-row" wx:if="{{item.height > 0}}">
+          <view class="detail-label">出生身高</view>
+          <view class="detail-value">{{item.height}} cm</view>
+        </view>
+        <view class="detail-row" wx:if="{{item.bloodType}}">
+          <view class="detail-label">血型</view>
+          <view class="detail-value">{{item.bloodType}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">👶</view>
+    <view class="empty-title">还没有添加宝宝</view>
+    <view class="empty-desc">点击下方按钮添加您的第一个宝宝</view>
+    <button class="add-first-btn" bind:tap="onAddBaby">
+      添加宝宝
+    </button>
+  </view>
+
+  <!-- 底部添加按钮 -->
+  <view class="footer-add-btn" wx:if="{{babies.length > 0}}">
+    <button class="add-btn" bind:tap="onAddBaby">
+      <t-icon name="add" size="32rpx" color="white" />
+      添加宝宝
+    </button>
+  </view>
+</view>

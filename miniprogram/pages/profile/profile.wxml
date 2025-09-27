@@ -36,7 +36,7 @@
         </view>
       </view>
       <scroll-view class="baby-list" scroll-x="true">
-        <view class="baby-item {{index === 0 ? 'active' : ''}}" wx:for="{{babies}}" wx:key="_id" bind:tap="onBabyDetail" data-id="{{item._id}}">
+        <view class="baby-item {{item.isDefault ? 'active' : ''}}" wx:for="{{babies}}" wx:key="_id" bind:tap="onBabyDetail" data-id="{{item._id}}">
           <view class="baby-avatar">
             <image src="{{item.avatarUrl || '/assets/default-baby.png'}}" mode="aspectFill" />
           </view>

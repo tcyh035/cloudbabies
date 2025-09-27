@@ -5,7 +5,10 @@
     "pages/growth/growth",
     "pages/activities/activities",
     "pages/notifications/notifications",
-    "pages/profile/profile"
+    "pages/profile/profile",
+    "pages/add-baby/add-baby",
+    "pages/baby-info/baby-info",
+    "pages/edit-baby/edit-baby"
   ],
   "window": {
     "navigationBarTextStyle": "white",
