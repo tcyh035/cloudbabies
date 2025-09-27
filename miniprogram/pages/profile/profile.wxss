@@ -7,11 +7,12 @@
 /* 个人资料头部 */
 .profile-header {
   background-color: #0052d9;
-  padding: 48rpx 32rpx;
+  padding: 32rpx 24rpx;
   color: white;
   display: flex;
   align-items: center;
-  border-radius: 0 0 40rpx 40rpx;
+  border-radius: 24rpx;
+  margin: 16rpx 24rpx 24rpx 24rpx;
 }
 
 .profile-avatar {
@@ -70,6 +71,16 @@
   border-radius: 32rpx;
   font-size: 28rpx;
   background: rgba(255, 255, 255, 0.1);
+}
+
+.debug-test {
+  padding: 8rpx 16rpx;
+  border: 2rpx solid rgba(255, 255, 0, 0.5);
+  border-radius: 16rpx;
+  font-size: 20rpx;
+  background: rgba(255, 0, 0, 0.3);
+  margin-left: 16rpx;
+  color: white;
 }
 
 /* 登录页面样式 */
