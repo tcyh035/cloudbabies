@@ -1,0 +1,147 @@
+{
+  "users": {
+    "collection": "users",
+    "permissions": {
+      "read": true,
+      "create": "auth.uid != null",
+      "update": "auth.uid == doc._openid",
+      "delete": "auth.uid == doc._openid"
+    },
+    "indexes": [
+      {
+        "name": "openid_index",
+        "keys": {
+          "_openid": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "login_status_index",
+        "keys": {
+          "isLogin": 1,
+          "lastLoginTime": -1
+        },
+        "unique": false
+      }
+    ],
+    "description": "用户信息集合，存储用户基本信息和登录状态"
+  },
+  "babies": {
+    "collection": "babies",
+    "permissions": {
+      "read": "auth.uid == doc._openid",
+      "create": "auth.uid != null",
+      "update": "auth.uid == doc._openid",
+      "delete": "auth.uid == doc._openid"
+    },
+    "indexes": [
+      {
+        "name": "openid_index",
+        "keys": {
+          "_openid": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "birthday_index",
+        "keys": {
+          "_openid": 1,
+          "birthday": -1
+        },
+        "unique": false
+      }
+    ],
+    "description": "宝宝信息集合，存储宝宝基本信息"
+  },
+  "photos": {
+    "collection": "photos",
+    "permissions": {
+      "read": "auth.uid == doc._openid || doc.familyMembers.includes(auth.uid)",
+      "create": "auth.uid != null",
+      "update": "auth.uid == doc._openid",
+      "delete": "auth.uid == doc._openid"
+    },
+    "indexes": [
+      {
+        "name": "openid_index",
+        "keys": {
+          "_openid": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "date_index",
+        "keys": {
+          "_openid": 1,
+          "uploadDate": -1
+        },
+        "unique": false
+      }
+    ],
+    "description": "照片集合，存储用户上传的宝宝照片"
+  },
+  "activities": {
+    "collection": "activities",
+    "permissions": {
+      "read": "auth.uid == doc._openid",
+      "create": "auth.uid != null",
+      "update": "auth.uid == doc._openid",
+      "delete": "auth.uid == doc._openid"
+    },
+    "indexes": [
+      {
+        "name": "openid_index",
+        "keys": {
+          "_openid": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "activity_time_index",
+        "keys": {
+          "_openid": 1,
+          "activityTime": -1
+        },
+        "unique": false
+      },
+      {
+        "name": "activity_type_index",
+        "keys": {
+          "_openid": 1,
+          "activityType": 1,
+          "activityTime": -1
+        },
+        "unique": false
+      }
+    ],
+    "description": "活动记录集合，存储喂养、换尿布、睡眠等活动记录"
+  },
+  "growth_records": {
+    "collection": "growth_records",
+    "permissions": {
+      "read": "auth.uid == doc._openid",
+      "create": "auth.uid != null",
+      "update": "auth.uid == doc._openid",
+      "delete": "auth.uid == doc._openid"
+    },
+    "indexes": [
+      {
+        "name": "openid_index",
+        "keys": {
+          "_openid": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "baby_record_index",
+        "keys": {
+          "_openid": 1,
+          "babyId": 1,
+          "recordDate": -1
+        },
+        "unique": false
+      }
+    ],
+    "description": "成长记录集合，存储身高、体重等成长数据"
+  }
+}

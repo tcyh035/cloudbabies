@@ -1,5 +1,8 @@
+const app = getApp<IAppOption>();
+
 Page({
   data: {
+    isLoggedIn: false,
     babyInfo: {
       name: '小宝贝',
       age: '8个月12天',
@@ -14,22 +17,84 @@ Page({
   },
 
   onLoad() {
-    // 页面加载时获取宝宝信息和今日动态
-    this.getBabyInfo();
-    this.getTodayActivities();
+    this.checkLoginStatus();
+  },
+
+  onShow() {
+    this.checkLoginStatus();
+  },
+
+  checkLoginStatus() {
+    this.setData({
+      isLoggedIn: app.globalData.isLoggedIn
+    });
+
+    if (app.globalData.isLoggedIn) {
+      this.getBabyInfo();
+      this.getTodayActivities();
+    }
   },
 
   getBabyInfo() {
     // 这里应该是从服务器获取宝宝信息的逻辑
     // 目前使用模拟数据
+    // TODO: 从云数据库获取宝宝信息
   },
 
   getTodayActivities() {
     // 这里应该是从服务器获取今日动态的逻辑
     // 目前使用模拟数据
+    // TODO: 从云数据库获取今日活动记录
+  },
+
+  // 页面导航
+  navigateTo(e) {
+    const url = e.currentTarget.dataset.url;
+
+    if (!app.globalData.isLoggedIn) {
+      wx.showModal({
+        title: '提示',
+        content: '请先登录',
+        showCancel: false,
+        success: () => {
+          wx.switchTab({
+            url: '/pages/profile/profile'
+          });
+        }
+      });
+      return;
+    }
+
+    if (url.startsWith('/pages/') && url.includes('?')) {
+      wx.navigateTo({
+        url: url
+      });
+    } else if (url.startsWith('/pages/')) {
+      wx.switchTab({
+        url: url
+      });
+    } else {
+      wx.navigateTo({
+        url: url
+      });
+    }
   },
 
   onAddRecord() {
+    if (!app.globalData.isLoggedIn) {
+      wx.showModal({
+        title: '提示',
+        content: '请先登录',
+        showCancel: false,
+        success: () => {
+          wx.switchTab({
+            url: '/pages/profile/profile'
+          });
+        }
+      });
+      return;
+    }
+
     wx.showActionSheet({
       itemList: ['喂养记录', '换尿布记录', '睡眠记录', '其他记录'],
       success: (res) => {
@@ -43,6 +108,20 @@ Page({
   },
 
   onViewAllActivities() {
+    if (!app.globalData.isLoggedIn) {
+      wx.showModal({
+        title: '提示',
+        content: '请先登录',
+        showCancel: false,
+        success: () => {
+          wx.switchTab({
+            url: '/pages/profile/profile'
+          });
+        }
+      });
+      return;
+    }
+
     wx.switchTab({
       url: '/pages/activities/activities'
     });

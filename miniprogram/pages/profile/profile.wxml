@@ -1,27 +1,41 @@
 <view class="container">
-  <!-- 用户信息卡片 -->
-  <view class="user-card">
-    <view class="user-info">
-      <t-avatar class="avatar" image="{{userInfo.avatarUrl}}" size="large" />
-      <view class="info">
-        <view class="name">{{userInfo.nickName}}</view>
-        <view class="id">ID: {{userInfo.userId}}</view>
-      </view>
-    </view>
-    <view class="edit-profile" bind:tap="onEditProfile">
-      <t-icon name="edit" size="48rpx" />
+  <!-- 未登录状态 -->
+  <view wx:if="{{!isLoggedIn}}" class="login-section">
+    <view class="login-card">
+      <view class="login-title">欢迎使用云上宝宝</view>
+      <view class="login-desc">记录宝宝成长的美好时光</view>
+      <button class="login-button" bind:tap="onLogin">
+        <image class="wechat-icon" src="/assets/icons/wechat.png" />
+        微信一键登录
+      </button>
     </view>
   </view>
+
+  <!-- 已登录状态 -->
+  <view wx:else>
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <view class="user-info">
+        <t-avatar class="avatar" image="{{userInfo.avatarUrl}}" size="large" />
+        <view class="info">
+          <view class="name">{{userInfo.nickName}}</view>
+          <view class="id">ID: {{userInfo._id}}</view>
+        </view>
+      </view>
+      <view class="edit-profile" bind:tap="onEditProfile">
+        <t-icon name="edit" size="48rpx" />
+      </view>
+    </view>
 
   <!-- 宝宝信息卡片 -->
   <view class="baby-card">
     <view class="section-title">宝宝信息</view>
     <view class="baby-list">
-      <view class="baby-item" wx:for="{{babies}}" wx:key="id" bind:tap="onBabyDetail" data-id="{{item.id}}">
+      <view class="baby-item" wx:for="{{babies}}" wx:key="_id" bind:tap="onBabyDetail" data-id="{{item._id}}">
         <t-avatar class="baby-avatar" image="{{item.avatarUrl}}" size="medium" />
         <view class="baby-info">
           <view class="baby-name">{{item.name}}</view>
-          <view class="baby-age">{{item.age}}</view>
+          <view class="baby-age">{{item.birthday}}</view>
         </view>
         <t-icon name="chevron-right" size="48rpx" />
       </view>
@@ -33,20 +47,49 @@
   </view>
 
   <!-- 功能列表 -->
-  <t-cell-group title="功能与服务">
-    <t-cell title="家庭共享" left-icon="usergroup" hover arrow url="/pages/profile/family-sharing" />
-    <t-cell title="数据备份" left-icon="cloud-upload" hover arrow url="/pages/profile/data-backup" />
-    <t-cell title="隐私设置" left-icon="lock-on" hover arrow url="/pages/profile/privacy-settings" />
-  </t-cell-group>
+  <view class="menu-card">
+    <view class="menu-section">
+      <view class="menu-item" bind:tap="onFamilySharing">
+        <view class="menu-icon">👨‍👩‍👧‍👦</view>
+        <view class="menu-text">家庭共享</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bind:tap="onDataBackup">
+        <view class="menu-icon">☁️</view>
+        <view class="menu-text">数据备份</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bind:tap="onPrivacySettings">
+        <view class="menu-icon">🔒</view>
+        <view class="menu-text">隐私设置</view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
 
-  <t-cell-group title="关于我们">
-    <t-cell title="使用帮助" left-icon="help-circle" hover arrow url="/pages/profile/help" />
-    <t-cell title="意见反馈" left-icon="chat" hover arrow url="/pages/profile/feedback" />
-    <t-cell title="关于云上宝宝" left-icon="info-circle" hover arrow url="/pages/profile/about" />
-  </t-cell-group>
+  <view class="menu-card">
+    <view class="menu-section">
+      <view class="menu-item" bind:tap="onHelp">
+        <view class="menu-icon">❓</view>
+        <view class="menu-text">使用帮助</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bind:tap="onFeedback">
+        <view class="menu-icon">💬</view>
+        <view class="menu-text">意见反馈</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bind:tap="onAbout">
+        <view class="menu-icon">ℹ️</view>
+        <view class="menu-text">关于云上宝宝</view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
 
   <!-- 退出登录按钮 -->
   <view class="logout-button">
-    <t-button theme="danger" size="large" bind:tap="onLogout">退出登录</t-button>
+    <button class="logout-btn" bind:tap="onLogout">退出登录</button>
+  </view>
   </view>
 </view>

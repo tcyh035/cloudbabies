@@ -1,0 +1,50 @@
+{
+  "user_avatars": {
+    "path": "user-avatars/",
+    "permissions": {
+      "read": true,
+      "create": "auth.uid != null",
+      "update": "auth.uid == resource.custom.userId",
+      "delete": "auth.uid == resource.custom.userId"
+    },
+    "max_size": "5MB",
+    "allowed_types": ["jpg", "jpeg", "png", "gif"],
+    "description": "用户头像存储目录"
+  },
+  "baby_photos": {
+    "path": "baby-photos/",
+    "permissions": {
+      "read": "auth.uid == resource.custom.userId || resource.custom.isPublic == true",
+      "create": "auth.uid != null",
+      "update": "auth.uid == resource.custom.userId",
+      "delete": "auth.uid == resource.custom.userId"
+    },
+    "max_size": "10MB",
+    "allowed_types": ["jpg", "jpeg", "png", "gif", "mp4", "mov"],
+    "description": "宝宝照片和视频存储目录"
+  },
+  "activity_images": {
+    "path": "activity-images/",
+    "permissions": {
+      "read": "auth.uid == resource.custom.userId",
+      "create": "auth.uid != null",
+      "update": "auth.uid == resource.custom.userId",
+      "delete": "auth.uid == resource.custom.userId"
+    },
+    "max_size": "5MB",
+    "allowed_types": ["jpg", "jpeg", "png", "gif"],
+    "description": "活动相关图片存储目录"
+  },
+  "temp_files": {
+    "path": "temp/",
+    "permissions": {
+      "read": "auth.uid == resource.custom.userId",
+      "create": "auth.uid != null",
+      "update": "auth.uid == resource.custom.userId",
+      "delete": "auth.uid == resource.custom.userId"
+    },
+    "max_size": "2MB",
+    "allowed_types": ["jpg", "jpeg", "png", "gif", "pdf"],
+    "description": "临时文件存储目录，24小时后自动清理"
+  }
+}

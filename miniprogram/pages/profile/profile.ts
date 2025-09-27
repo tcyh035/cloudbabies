@@ -1,70 +1,207 @@
+const app = getApp<IAppOption>();
+
 Page({
   data: {
-    userInfo: {
-      nickName: '云宝妈妈',
-      avatarUrl: 'https://tdesign.gtimg.com/miniprogram/images/avatar1.png',
-      userId: '10086'
-    },
-    babies: [
-      {
-        id: 1,
-        name: '小云宝',
-        age: '3个月',
-        avatarUrl: 'https://tdesign.gtimg.com/miniprogram/images/avatar2.png'
-      }
-    ]
+    userInfo: null, // 初始状态未登录
+    babies: [],
+    isLoggedIn: false
   },
 
   onLoad() {
-    // 获取用户信息和宝宝信息
-    this.getUserInfo();
-    this.getBabiesInfo();
+    this.initPage();
   },
 
-  getUserInfo() {
-    // 这里应该是从服务器或本地存储获取用户信息的逻辑
-    // 目前使用模拟数据
+  onShow() {
+    this.initPage();
   },
 
-  getBabiesInfo() {
-    // 这里应该是从服务器获取宝宝信息的逻辑
-    // 目前使用模拟数据
+  initPage() {
+    // 从全局状态获取登录信息
+    this.setData({
+      userInfo: app.globalData.userInfo,
+      isLoggedIn: app.globalData.isLoggedIn
+    });
+
+    if (app.globalData.isLoggedIn) {
+      this.getBabiesInfo();
+    }
+  },
+
+  // 微信登录
+  async onLogin() {
+    try {
+      wx.showLoading({
+        title: '登录中...'
+      });
+
+      // 先获取openid
+      const loginRes = await wx.cloud.callFunction({
+        name: 'login'
+      });
+
+      if (!loginRes.result || !loginRes.result.openid) {
+        throw new Error('获取用户信息失败');
+      }
+
+      // 使用默认用户信息进行登录
+      const defaultUserInfo = {
+        nickName: '微信用户',
+        avatarUrl: 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0',
+        gender: 0,
+        country: '',
+        province: '',
+        city: ''
+      };
+
+      const updateRes = await app.login(defaultUserInfo);
+
+      if (updateRes.success) {
+        this.setData({
+          userInfo: updateRes.data,
+          isLoggedIn: true
+        });
+
+        wx.hideLoading();
+        wx.showToast({
+          title: '登录成功',
+          icon: 'success'
+        });
+
+        this.getBabiesInfo();
+      } else {
+        throw new Error(updateRes.message || '登录失败');
+      }
+    } catch (error) {
+      wx.hideLoading();
+      console.error('登录失败:', error);
+      wx.showToast({
+        title: '登录失败，请重试',
+        icon: 'error'
+      });
+    }
+  },
+
+  async getBabiesInfo() {
+    if (!this.data.userInfo) return;
+
+    try {
+      const db = wx.cloud.database();
+      const res = await db.collection('babies').where({
+        _openid: app.globalData.userInfo._openid
+      }).get();
+
+      this.setData({
+        babies: res.data
+      });
+    } catch (error) {
+      console.error('获取宝宝信息失败:', error);
+    }
   },
 
   onEditProfile() {
-    wx.navigateTo({
-      url: '/pages/profile/edit-profile'
+    wx.showToast({
+      title: '编辑资料功能开发中',
+      icon: 'none'
     });
   },
 
   onBabyDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({
-      url: `/pages/profile/baby-detail?id=${id}`
+    wx.showToast({
+      title: '宝宝详情功能开发中',
+      icon: 'none'
     });
   },
 
   onAddBaby() {
-    wx.navigateTo({
-      url: '/pages/profile/add-baby'
+    wx.showModal({
+      title: '添加宝宝',
+      content: '添加宝宝功能正在开发中',
+      showCancel: false
     });
   },
 
-  onLogout() {
+  // 功能菜单点击事件
+  onFamilySharing() {
+    wx.showToast({
+      title: '家庭共享功能开发中',
+      icon: 'none'
+    });
+  },
+
+  onDataBackup() {
+    wx.showToast({
+      title: '数据备份功能开发中',
+      icon: 'none'
+    });
+  },
+
+  onPrivacySettings() {
+    wx.showToast({
+      title: '隐私设置功能开发中',
+      icon: 'none'
+    });
+  },
+
+  onHelp() {
     wx.showModal({
-      title: '确认退出',
-      content: '确定要退出登录吗？',
-      success: (res) => {
-        if (res.confirm) {
-          // 清除登录状态
-          wx.clearStorageSync();
-          
-          // 跳转到登录页
-          wx.reLaunch({
-            url: '/pages/login/login'
+      title: '使用帮助',
+      content: '如有使用问题，请联系客服',
+      showCancel: false
+    });
+  },
+
+  onFeedback() {
+    wx.showModal({
+      title: '意见反馈',
+      content: '感谢您的反馈，我们会认真处理',
+      showCancel: false
+    });
+  },
+
+  onAbout() {
+    wx.showModal({
+      title: '关于云上宝宝',
+      content: '云上宝宝 v1.0.0\n一款专业的宝宝成长管理小程序',
+      showCancel: false
+    });
+  },
+
+  async onLogout() {
+    try {
+      const res = await wx.showModal({
+        title: '确认退出',
+        content: '确定要退出登录吗？',
+        showCancel: true
+      });
+
+      if (res.confirm) {
+        const logoutRes = await app.logout();
+
+        if (logoutRes.success) {
+          this.setData({
+            userInfo: null,
+            isLoggedIn: false,
+            babies: []
+          });
+
+          wx.showToast({
+            title: '退出成功',
+            icon: 'success'
+          });
+        } else {
+          wx.showToast({
+            title: '退出失败',
+            icon: 'error'
           });
         }
       }
-    });
+    } catch (error) {
+      console.error('退出登录失败:', error);
+      wx.showToast({
+        title: '退出失败',
+        icon: 'error'
+      });
+    }
   }
 });

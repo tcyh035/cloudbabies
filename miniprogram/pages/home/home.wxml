@@ -15,16 +15,38 @@
 
   <!-- 功能区 -->
   <view class="feature-grid">
-    <t-grid column="4">
-      <t-grid-item text="云相册" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/album.png" url="/pages/photos/photos" />
-      <t-grid-item text="成长记录" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/growth.png" url="/pages/growth/growth" />
-      <t-grid-item text="喂养记录" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/feeding.png" url="/pages/activities/activities?type=feeding" />
-      <t-grid-item text="睡眠记录" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/sleep.png" url="/pages/activities/activities?type=sleep" />
-      <t-grid-item text="尿布记录" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/diaper.png" url="/pages/activities/activities?type=diaper" />
-      <t-grid-item text="提醒事项" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/reminder.png" url="/pages/notifications/notifications" />
-      <t-grid-item text="疫苗接种" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/vaccine.png" url="/pages/notifications/notifications?type=vaccine" />
-      <t-grid-item text="更多" image="cloud://cloud1-0glyq4v2627b233d.636c-cloud1-0glyq4v2627b233d-1306411467/icons/more.png" url="/pages/profile/profile" />
-    </t-grid>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/photos/photos">
+      <view class="feature-icon">📸</view>
+      <view class="feature-name">云相册</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/growth/growth">
+      <view class="feature-icon">📈</view>
+      <view class="feature-name">成长记录</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/activities/activities?type=feeding">
+      <view class="feature-icon">🍼</view>
+      <view class="feature-name">喂养记录</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/activities/activities?type=sleep">
+      <view class="feature-icon">😴</view>
+      <view class="feature-name">睡眠记录</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/activities/activities?type=diaper">
+      <view class="feature-icon">👶</view>
+      <view class="feature-name">尿布记录</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/notifications/notifications">
+      <view class="feature-icon">🔔</view>
+      <view class="feature-name">提醒事项</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/notifications/notifications?type=vaccine">
+      <view class="feature-icon">💉</view>
+      <view class="feature-name">疫苗接种</view>
+    </view>
+    <view class="feature-item" bind:tap="navigateTo" data-url="/pages/profile/profile">
+      <view class="feature-icon">⚙️</view>
+      <view class="feature-name">更多</view>
+    </view>
   </view>
 
   <!-- 今日动态 -->
