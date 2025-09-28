@@ -53,11 +53,12 @@ exports.main = async (event, context) => {
 
     console.log('文件下载成功，大小:', fileResult.fileContent.length)
 
-    // 使用openid作为文件名，避免重复且可以覆盖旧头像
-    const newFileName = `${wxContext.OPENID}.jpg`
+    // 使用openid+时间戳作为文件名，确保唯一性
+    const timestamp = Date.now()
+    const newFileName = `${wxContext.OPENID}_${timestamp}.jpg`
     const newFilePath = `user-avatars/${newFileName}`
     console.log('目标文件路径:', newFilePath)
-    console.log('使用openid作为文件名:', wxContext.OPENID)
+    console.log('使用openid+时间戳作为文件名:', wxContext.OPENID, timestamp)
 
     // 检查文件大小
     if (fileResult.fileContent.length === 0) {
@@ -99,7 +100,43 @@ exports.main = async (event, context) => {
         // 即使URL验证失败，也继续处理，因为文件可能已经上传成功
       }
 
-      // 不需要更新数据库，直接返回新的文件ID
+      // 更新数据库中的用户头像信息，并清理旧头像
+      console.log('开始更新用户头像信息')
+      const userResult = await db.collection('users').where({
+        _openid: wxContext.OPENID
+      }).get()
+
+      if (userResult.data.length > 0) {
+        const userId = userResult.data[0]._id
+        const oldAvatarUrl = userResult.data[0].avatarUrl
+
+        console.log('找到用户，准备更新头像:', { userId, oldAvatarUrl, newAvatarUrl: uploadResult.fileID })
+
+        // 更新用户头像
+        await db.collection('users').doc(userId).update({
+          data: {
+            avatarUrl: uploadResult.fileID,
+            updateTime: new Date()
+          }
+        })
+
+        console.log('用户头像更新成功')
+
+        // 删除旧头像文件（如果存在且不是默认头像）
+        if (oldAvatarUrl && !oldAvatarUrl.includes('mmbiz.qpic.cn') && !oldAvatarUrl.includes('default')) {
+          console.log('准备删除旧头像:', oldAvatarUrl)
+          try {
+            await cloud.deleteFile({
+              fileList: [oldAvatarUrl]
+            })
+            console.log('旧头像删除成功')
+          } catch (deleteError) {
+            console.log('删除旧头像失败:', deleteError)
+            // 删除失败不影响主流程
+          }
+        }
+      }
+
       console.log('头像文件处理完成，返回结果')
       
       return {

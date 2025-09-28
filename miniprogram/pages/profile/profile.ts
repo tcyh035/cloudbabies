@@ -274,7 +274,7 @@ Page({
       if (avatarResult.result && avatarResult.result.success) {
         console.log('云函数处理成功，新头像URL:', avatarResult.result.avatarUrl);
         
-        // 直接更新头像URL
+        // 简单直接地更新头像
         this.setData({
           'userInfo.avatarUrl': avatarResult.result.avatarUrl
         });
@@ -285,33 +285,24 @@ Page({
           app.globalData.userInfo.avatarUrl = avatarResult.result.avatarUrl;
         }
 
-        console.log('本地数据更新后:', this.data.userInfo);
-        console.log('全局数据更新后:', app.globalData.userInfo);
+        console.log('头像更新完成，当前URL:', this.data.userInfo.avatarUrl);
         
-        // 强制刷新头像显示
-        setTimeout(() => {
-          this.setData({
-            'userInfo.avatarUrl': avatarResult.result.avatarUrl
-          });
-          console.log('强制刷新后的头像URL:', this.data.userInfo.avatarUrl);
-          
-          // 再次强制刷新，确保界面更新
-          this.setData({
-            userInfo: {
-              ...this.data.userInfo,
-              avatarUrl: avatarResult.result.avatarUrl
-            }
-          });
-        }, 200);
+        // 测试图片是否能正常加载
+        wx.getImageInfo({
+          src: avatarResult.result.avatarUrl,
+          success: (res) => {
+            console.log('图片加载成功:', res);
+          },
+          fail: (err) => {
+            console.error('图片加载失败:', err);
+          }
+        });
 
         wx.hideLoading();
         wx.showToast({
           title: '头像上传成功',
           icon: 'success'
         });
-
-        // 添加手动刷新机制
-        this.refreshAvatarDisplay(avatarResult.result.avatarUrl);
 
         return avatarResult.result.avatarUrl;
       } else {
@@ -344,21 +335,6 @@ Page({
         icon: 'error',
         duration: 3000
       });
-    }
-  },
-
-  // 手动刷新头像显示
-  refreshAvatarDisplay(avatarUrl: string) {
-    console.log('手动刷新头像显示，URL:', avatarUrl);
-    
-    // 多次尝试更新，确保界面刷新
-    for (let i = 0; i < 3; i++) {
-      setTimeout(() => {
-        this.setData({
-          'userInfo.avatarUrl': avatarUrl
-        });
-        console.log(`第${i + 1}次刷新后的头像URL:`, this.data.userInfo.avatarUrl);
-      }, i * 100);
     }
   },
 
