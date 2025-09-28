@@ -164,7 +164,7 @@ Page({
       console.log('开始选择图片...');
 
       // 选择图片
-      const chooseResult = await wx.chooseImage({
+      wx.chooseImage({
         count: 1,
         sizeType: ['compressed'],
         sourceType: ['album', 'camera'],
@@ -231,79 +231,42 @@ Page({
     }
   },
 
-  // 测试头像上传功能
-  async testAvatarUpload() {
-    try {
-      wx.showLoading({
-        title: '测试中...'
-      });
-
-      // 调用测试云函数
-      const testResult = await wx.cloud.callFunction({
-        name: 'testAvatarUpload'
-      });
-
-      console.log('测试结果:', testResult.result);
-
-      wx.hideLoading();
-
-      if (testResult.result.success) {
-        wx.showModal({
-          title: '测试成功',
-          content: `测试文件已上传到: ${testResult.result.testPath}\n文件ID: ${testResult.result.testFileId}`,
-          showCancel: false
-        });
-      } else {
-        wx.showModal({
-          title: '测试失败',
-          content: testResult.result.message,
-          showCancel: false
-        });
-      }
-    } catch (error) {
-      wx.hideLoading();
-      console.error('测试失败:', error);
-      wx.showModal({
-        title: '测试异常',
-        content: error.message,
-        showCancel: false
-      });
-    }
-  },
-
-  // 备用头像上传方法（直接上传，不使用云函数）
-  async uploadAvatarDirect(filePath: string) {
+  // 处理头像上传
+  async processAvatarUpload(filePath: string) {
     try {
       wx.showLoading({
         title: '上传中...'
       });
 
-      console.log('开始直接上传头像...');
+      console.log('开始上传头像，文件路径:', filePath);
 
-      // 获取用户openid用于文件命名
-      const userInfo = app.globalData.userInfo;
-      if (!userInfo || !userInfo._openid) {
-        throw new Error('用户信息不完整，无法获取openid');
+      // 检查文件路径有效性
+      if (!filePath || typeof filePath !== 'string') {
+        throw new Error('无效的文件路径');
       }
 
-      // 直接上传到目标位置
-      const targetFileName = `user-avatars/${userInfo._openid}_${Date.now()}.jpg`;
-      console.log('直接上传到:', targetFileName);
-
+      // 直接上传到user-avatars目录，使用时间戳+随机字符串避免重复
+      const timestamp = Date.now();
+      const randomStr = Math.random().toString(36).substr(2, 9);
+      const avatarFileName = `avatar_${timestamp}_${randomStr}.jpg`;
+      const cloudPath = `user-avatars/${avatarFileName}`;
+      
+      console.log('直接上传到:', cloudPath);
+      
       const uploadResult = await wx.cloud.uploadFile({
-        cloudPath: targetFileName,
+        cloudPath: cloudPath,
         filePath: filePath
       });
 
-      console.log('直接上传结果:', uploadResult);
-
       if (!uploadResult.fileID) {
-        throw new Error('直接上传失败');
+        throw new Error('文件上传失败，未返回文件ID');
       }
 
-      // 直接更新用户信息
+      console.log('头像上传成功，fileID:', uploadResult.fileID);
+
+      // 更新数据库中的用户头像信息
       const updateResult = await wx.cloud.callFunction({
-        name: 'updateUserInfo',
+        name: 'updateUserProfile',
         data: {
           userInfo: {
             avatarUrl: uploadResult.fileID
@@ -311,15 +274,18 @@ Page({
         }
       });
 
-      console.log('用户信息更新结果:', updateResult);
+      console.log('数据库更新结果:', updateResult);
 
-      if (updateResult.result.success) {
+      if (updateResult.result && updateResult.result.success) {
         // 更新本地显示
         this.setData({
           'userInfo.avatarUrl': uploadResult.fileID
         });
 
-        app.globalData.userInfo.avatarUrl = uploadResult.fileID;
+        const app = getApp<IAppOption>();
+        if (app.globalData.userInfo) {
+          app.globalData.userInfo.avatarUrl = uploadResult.fileID;
+        }
 
         wx.hideLoading();
         wx.showToast({
@@ -329,17 +295,34 @@ Page({
 
         return uploadResult.fileID;
       } else {
-        throw new Error('用户信息更新失败');
+        const errorMessage = updateResult.result?.message || '更新用户信息失败';
+        console.error('数据库更新失败:', errorMessage);
+        throw new Error(errorMessage);
       }
 
     } catch (error) {
       wx.hideLoading();
-      console.error('直接上传失败:', error);
+      console.error('头像上传失败:', error);
+      
+      // 根据错误类型提供更具体的提示
+      let errorMessage = '上传失败，请重试';
+      if (error.message) {
+        if (error.message.includes('网络')) {
+          errorMessage = '网络连接失败，请检查网络后重试';
+        } else if (error.message.includes('权限')) {
+          errorMessage = '权限不足，请重新登录';
+        } else if (error.message.includes('文件')) {
+          errorMessage = '文件处理失败，请选择其他图片';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       wx.showToast({
-        title: error.message || '上传失败',
-        icon: 'error'
+        title: errorMessage,
+        icon: 'error',
+        duration: 3000
       });
-      throw error;
     }
   },
 
@@ -400,80 +383,6 @@ Page({
         title: '诊断失败',
         content: error.message,
         showCancel: false
-      });
-    }
-  },
-
-  // 处理头像上传
-  async processAvatarUpload(filePath: string) {
-    try {
-      wx.showLoading({
-        title: '上传中...'
-      });
-
-      console.log('开始上传头像，文件路径:', filePath);
-
-      // 检查文件路径有效性
-      if (!filePath || typeof filePath !== 'string') {
-        throw new Error('无效的文件路径');
-      }
-
-      // 优先使用直接上传方法
-      try {
-        const result = await this.uploadAvatarDirect(filePath);
-        console.log('直接上传成功');
-        return result;
-      } catch (directError) {
-        console.log('直接上传失败，尝试云函数方法:', directError);
-
-        // 如果直接上传失败，尝试云函数方法
-        const tempFileName = `temp/avatar_${Date.now()}_${Math.random().toString(36).substr(2, 9)}.jpg`;
-
-        const tempUploadResult = await wx.cloud.uploadFile({
-          cloudPath: tempFileName,
-          filePath: filePath
-        });
-
-        if (!tempUploadResult.fileID) {
-          throw new Error('临时文件上传失败');
-        }
-
-        // 调用云函数处理头像
-        const avatarResult = await wx.cloud.callFunction({
-          name: 'uploadAvatar',
-          data: {
-            fileId: tempUploadResult.fileID
-          }
-        });
-
-        if (avatarResult.result && avatarResult.result.success) {
-          // 更新本地显示
-          this.setData({
-            'userInfo.avatarUrl': avatarResult.result.avatarUrl
-          });
-
-          if (app.globalData.userInfo) {
-            app.globalData.userInfo.avatarUrl = avatarResult.result.avatarUrl;
-          }
-
-          wx.hideLoading();
-          wx.showToast({
-            title: '头像上传成功',
-            icon: 'success'
-          });
-
-          return avatarResult.result.avatarUrl;
-        } else {
-          throw new Error(avatarResult.result?.message || '头像上传失败');
-        }
-      }
-
-    } catch (error) {
-      wx.hideLoading();
-      console.error('头像上传失败:', error);
-      wx.showToast({
-        title: error.message || '上传失败，请重试',
-        icon: 'error'
       });
     }
   },
