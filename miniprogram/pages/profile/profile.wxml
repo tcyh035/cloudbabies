@@ -22,6 +22,9 @@
       <view class="profile-info">
         <view class="profile-name">{{userInfo.nickName}}</view>
         <view class="profile-id">微信账号</view>
+        <view class="debug-info" style="font-size: 20rpx; color: #999; margin-top: 10rpx;">
+          头像URL: {{userInfo.avatarUrl}}
+        </view>
       </view>
       <view class="profile-edit" bind:tap="onEditProfile">编辑</view>
     </view>

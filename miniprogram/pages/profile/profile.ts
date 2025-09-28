@@ -245,16 +245,12 @@ Page({
         throw new Error('无效的文件路径');
       }
 
-      // 直接上传到user-avatars目录，使用时间戳+随机字符串避免重复
-      const timestamp = Date.now();
-      const randomStr = Math.random().toString(36).substr(2, 9);
-      const avatarFileName = `avatar_${timestamp}_${randomStr}.jpg`;
-      const cloudPath = `user-avatars/${avatarFileName}`;
-      
-      console.log('直接上传到:', cloudPath);
+      // 先上传到临时目录
+      const tempFileName = `temp/avatar_${Date.now()}_${Math.random().toString(36).substr(2, 9)}.jpg`;
+      console.log('上传到临时目录:', tempFileName);
       
       const uploadResult = await wx.cloud.uploadFile({
-        cloudPath: cloudPath,
+        cloudPath: tempFileName,
         filePath: filePath
       });
 
@@ -262,30 +258,51 @@ Page({
         throw new Error('文件上传失败，未返回文件ID');
       }
 
-      console.log('头像上传成功，fileID:', uploadResult.fileID);
+      console.log('临时文件上传成功，fileID:', uploadResult.fileID);
 
-      // 更新数据库中的用户头像信息
-      const updateResult = await wx.cloud.callFunction({
-        name: 'updateUserProfile',
+      // 调用云函数处理头像，云函数会使用openid重命名文件
+      const avatarResult = await wx.cloud.callFunction({
+        name: 'uploadAvatar',
         data: {
-          userInfo: {
-            avatarUrl: uploadResult.fileID
-          }
+          fileId: uploadResult.fileID
         }
       });
 
-      console.log('数据库更新结果:', updateResult);
+      console.log('云函数返回结果:', avatarResult);
+      console.log('云函数返回的完整数据:', JSON.stringify(avatarResult, null, 2));
 
-      if (updateResult.result && updateResult.result.success) {
-        // 更新本地显示
+      if (avatarResult.result && avatarResult.result.success) {
+        console.log('云函数处理成功，新头像URL:', avatarResult.result.avatarUrl);
+        
+        // 直接更新头像URL
         this.setData({
-          'userInfo.avatarUrl': uploadResult.fileID
+          'userInfo.avatarUrl': avatarResult.result.avatarUrl
         });
 
+        // 更新全局数据
         const app = getApp<IAppOption>();
         if (app.globalData.userInfo) {
-          app.globalData.userInfo.avatarUrl = uploadResult.fileID;
+          app.globalData.userInfo.avatarUrl = avatarResult.result.avatarUrl;
         }
+
+        console.log('本地数据更新后:', this.data.userInfo);
+        console.log('全局数据更新后:', app.globalData.userInfo);
+        
+        // 强制刷新头像显示
+        setTimeout(() => {
+          this.setData({
+            'userInfo.avatarUrl': avatarResult.result.avatarUrl
+          });
+          console.log('强制刷新后的头像URL:', this.data.userInfo.avatarUrl);
+          
+          // 再次强制刷新，确保界面更新
+          this.setData({
+            userInfo: {
+              ...this.data.userInfo,
+              avatarUrl: avatarResult.result.avatarUrl
+            }
+          });
+        }, 200);
 
         wx.hideLoading();
         wx.showToast({
@@ -293,10 +310,14 @@ Page({
           icon: 'success'
         });
 
-        return uploadResult.fileID;
+        // 添加手动刷新机制
+        this.refreshAvatarDisplay(avatarResult.result.avatarUrl);
+
+        return avatarResult.result.avatarUrl;
       } else {
-        const errorMessage = updateResult.result?.message || '更新用户信息失败';
-        console.error('数据库更新失败:', errorMessage);
+        const errorMessage = avatarResult.result?.message || '头像上传失败';
+        console.error('云函数处理失败:', errorMessage);
+        console.error('云函数返回的错误详情:', avatarResult.result);
         throw new Error(errorMessage);
       }
 
@@ -323,6 +344,21 @@ Page({
         icon: 'error',
         duration: 3000
       });
+    }
+  },
+
+  // 手动刷新头像显示
+  refreshAvatarDisplay(avatarUrl: string) {
+    console.log('手动刷新头像显示，URL:', avatarUrl);
+    
+    // 多次尝试更新，确保界面刷新
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        this.setData({
+          'userInfo.avatarUrl': avatarUrl
+        });
+        console.log(`第${i + 1}次刷新后的头像URL:`, this.data.userInfo.avatarUrl);
+      }, i * 100);
     }
   },
 

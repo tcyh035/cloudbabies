@@ -57,6 +57,7 @@ exports.main = async (event, context) => {
     const newFileName = `${wxContext.OPENID}.jpg`
     const newFilePath = `user-avatars/${newFileName}`
     console.log('目标文件路径:', newFilePath)
+    console.log('使用openid作为文件名:', wxContext.OPENID)
 
     // 检查文件大小
     if (fileResult.fileContent.length === 0) {
@@ -98,55 +99,18 @@ exports.main = async (event, context) => {
         // 即使URL验证失败，也继续处理，因为文件可能已经上传成功
       }
 
-      // 更新用户头像
-      console.log('开始更新用户头像信息')
-      const userResult = await db.collection('users').where({
-        _openid: wxContext.OPENID
-      }).get()
-
-      console.log('查询用户结果:', userResult)
-
-      if (userResult.data.length > 0) {
-        const userId = userResult.data[0]._id
-        const oldAvatarUrl = userResult.data[0].avatarUrl
-
-        console.log('找到用户，准备更新头像:', { userId, oldAvatarUrl, newAvatarUrl: uploadResult.fileID })
-
-        await db.collection('users').doc(userId).update({
-          data: {
-            avatarUrl: uploadResult.fileID,
-            updateTime: new Date()
-          }
-        })
-
-        console.log('用户头像更新成功')
-
-        // 删除原文件（如果存在且不是默认头像）
-        if (oldAvatarUrl && !oldAvatarUrl.includes('mmbiz.qpic.cn') && !oldAvatarUrl.includes('default')) {
-          console.log('准备删除原头像:', oldAvatarUrl)
-          try {
-            await cloud.deleteFile({
-              fileList: [oldAvatarUrl]
-            })
-            console.log('原头像删除成功')
-          } catch (deleteError) {
-            console.log('删除原头像失败:', deleteError)
-            // 删除失败不影响主流程
-          }
+      // 不需要更新数据库，直接返回新的文件ID
+      console.log('头像文件处理完成，返回结果')
+      
+      return {
+        success: true,
+        message: '头像上传成功',
+        avatarUrl: uploadResult.fileID,
+        debug: {
+          filePath: newFilePath,
+          fileSize: fileResult.fileContent.length,
+          openid: wxContext.OPENID
         }
-
-        return {
-          success: true,
-          message: '头像上传成功',
-          avatarUrl: uploadResult.fileID,
-          debug: {
-            filePath: newFilePath,
-            fileSize: fileResult.fileContent.length
-          }
-        }
-      } else {
-        console.error('用户不存在，openid:', wxContext.OPENID)
-        return { success: false, message: '用户不存在' }
       }
 
     } catch (uploadError) {
